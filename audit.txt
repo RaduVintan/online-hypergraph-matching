@@ -1,0 +1,194 @@
+Online Hypergraph Matching Beyond Greedy
+Local verification on 17 December 2026
+
+Lean and mathlib 4.37.0
+Mathlib revision  b19a33db3379b26e9dd8e640ee93c4f0548fca0a
+
+The 46 modules built in a fresh project directory. Local copies of the
+dependencies came from the tagged mathlib release and its pinned source
+archives. Lake used local package paths for the build. The committed manifest
+retains the normal public Git dependencies. Only the three deliberate proof
+holes in Challenge.lean produced warnings.
+
+Comparator checked the theorem statements and allowed axioms from fresh
+leanexport data for Challenge and Solution. Both checks succeeded. The
+environment denied the nested network namespace required by bubblewrap,
+so the integrated sandboxed command could not finish. Each of the following
+checkers ran separately on the same Solution export and exited successfully.
+
+  leanchecker, leanchecker-paranoid, Nanoda, lean4lean, con-leche, con-ron
+
+This is a local check of the compared declarations and their dependencies.
+The registry performs its own builds and reviews.
+
+SHA-256 of the local exports
+
+  Challenge  fe753c20f0008dd9b8ab7fcb26efc6be86cadeb9dba59adbf20b9321fe591cdc
+  Solution   edf85025ac5feacaf678dc6c8e575958b3a6e0bb2980fa2eb77719c89a2ba437
+
+Output of lake env lean Solution.lean
+
+'HypergraphMatching.explicitGain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphMatching.boundedRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphMatching.uniformRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Output of lake env lean Matching.lean
+
+UniformGain.finiteBound (k : ℕ) (hk : 3 ≤ k) :
+  0 < UniformGain.epsilon k ∧
+    ∀ (n : ℕ) (E : Fin n → Finset ℕ) (rank : ∀ (i : Fin n), (E i).card ≤ k),
+      (1 / ↑k + UniformGain.epsilon k) * ↑(UniformGain.optimum E) ≤
+        ∑ S ∈ (Finset.range n).powerset,
+          UniformGain.mass (Online.algorithm hk) (UniformGain.finiteInput E rank) n S * ↑S.card
+UniformGain.oneFunction :
+  ∃ eps,
+    ∀ (k : ℕ) (hk : 3 ≤ k),
+      0 < eps k ∧
+        ∀ (e : ℕ → Finset ℕ) (he : ∀ (i : ℕ), (e i).card ≤ k) (n : ℕ),
+          ∀ O ⊆ Finset.range n,
+            (↑O).PairwiseDisjoint e → (1 / ↑k + eps k) * ↑O.card ≤ (Online.algorithm hk).ev ⟨e, he⟩ n fun S => ↑S.card
+UniformGain.boundedRank (k : ℕ) (hk : 3 ≤ k) :
+  0 < UniformGain.epsilon k ∧ 1 / ↑k + UniformGain.epsilon k ≤ Online.rho (Online.rankModel k)
+UniformGain.structuralDelta (k : ℕ) (h3 : 3 ≤ k) :
+  0 < UniformGain.delta k ∧
+    ∀ (A : Gain.Stream),
+      A.k = k → ∀ (n : ℕ) (O : Finset ℕ), A.Opt n O → UniformGain.delta k * ↑O.card ≤ A.deficit n O + A.Λ n
+UniformGain.exact (k : ℕ) (hk : 3 ≤ k) :
+  0 < UniformGain.exactEpsilon k ∧
+    ∀ (e : Online.Input k) (n : ℕ) (O : Finset ℕ),
+      Gain.Matching (↑e) n O →
+        (1 / ↑k + UniformGain.exactEpsilon k) * ↑O.card ≤ (Online.exactAlgorithm hk).ev e n Online.size
+UniformGain.sampled (k : ℕ) (hk : 3 ≤ k) :
+  0 < UniformGain.epsilon k ∧
+    ∀ (e : Online.Input k) (n : ℕ) (O : Finset ℕ),
+      Gain.Matching (↑e) n O → (1 / ↑k + UniformGain.epsilon k) * ↑O.card ≤ (Online.algorithm hk).ev e n Online.size
+UniformGain.equation8 (k : ℕ) : UniformGain.exactEpsilon k = UniformGain.delta k / (129 * ↑k)
+UniformGain.equation29 (k : ℕ) :
+  have d := UniformGain.localBound k (UniformGain.creditBound k) (UniformGain.firstScore k);
+  UniformGain.delta k = 1 / (1 + 100 * ↑k * (3 + 6 * ↑k + ↑k ^ 2 / d))
+UniformGain.equation32 (k : ℕ) :
+  have M := ⌈12 * ↑k / UniformGain.delta k⌉₊;
+  UniformGain.epsilon k = 1 / (129 * ↑k) * min (UniformGain.delta k / 2) ((1 / 2) ^ (k * M).choose k / ↑M)
+UniformGain.consistent {k : ℕ} (P : Online.Policy k) (e d : Online.Input k) (n m : ℕ) (same : ∀ i < n, ↑e i = ↑d i)
+  (hnm : n ≤ m) (S : Finset ℕ) :
+  UniformGain.mass P d n S =
+    ∑ T ∈ (Finset.range m).powerset, if S = {x ∈ T | x < n} then UniformGain.mass P e m T else 0
+UniformGain.finiteExpectation {k : ℕ} (P : Online.Policy k) (e : Online.Input k) (n : ℕ) (f : Online.Test) :
+  P.ev e n f = ∑ S ∈ (Finset.range n).powerset, UniformGain.mass P e n S * f S
+Online.uniform_rank :
+  (∀ (k : ℕ), 3 ≤ k → 1 / ↑k < Online.rho (Online.uniformModel k)) ∧
+    Filter.Tendsto (fun k => ↑k * Online.rho (Online.uniformModel k)) Filter.atTop (nhds 1)
+Online.bounded_rank :
+  (∀ (k : ℕ), 3 ≤ k → 1 / ↑k < Online.rho (Online.rankModel k)) ∧
+    Filter.Tendsto (fun k => ↑k * Online.rho (Online.rankModel k)) Filter.atTop (nhds 1)
+Online.exact_positive_gain {k : ℕ} (hk : 3 ≤ k) (M : Online.Model k) :
+  ∃ ε, 0 < ε ∧ Online.Competitive M (Online.exactAlgorithm hk) (1 / ↑k + ε)
+Online.positive_gain {k : ℕ} (hk : 3 ≤ k) (M : Online.Model k) :
+  ∃ ε, 0 < ε ∧ Online.Competitive M (Online.algorithm hk) (1 / ↑k + ε)
+Round.packing {E V : Type} [DecidableEq E] [DecidableEq V] (S : Finset E) (U : Finset V) (N : E → Finset V) (w : E → ℝ)
+  (D r : ℕ) (c : ℝ) (hc : 0 < c) (hu : c ≤ 1 / 4) (hL : Round.Large r c D) (hD : ∀ v ∈ U, {i ∈ S | v ∈ N i}.card ≤ D)
+  (hr : ∀ e ∈ S, (N e).card ≤ r) (hv : ∀ e ∈ S, N e ⊆ U)
+  (hl : ∀ i ∈ S, ∀ j ∈ S, i ≠ j → ∀ v ∈ N i, v ∈ N j → ∀ u ∈ N i, u ∈ N j → v = u) (hw : ∀ i ∈ S, 0 ≤ w i) :
+  ∃ M ⊆ S, (∀ i ∈ M, ∀ j ∈ M, i ≠ j → Disjoint (N i) (N j)) ∧ (1 - 4 * c) * ∑ i ∈ S, w i ≤ ↑D * ∑ i ∈ M, w i
+Batch.upper_bound (ε : ℝ) (he : 0 < ε) : ∃ N, ∀ (k : ℕ), N ≤ k → Batch.Hard k ε
+Online.induced_legal {T q k : ℕ} {P V : Type} [Fintype P] [Fintype V] (G : Batch.Game T q Unit P V)
+  (hk : Fintype.card P = k) (L : Online.Policy k) : Batch.Legal G (Online.induced G hk L)
+Online.upper (ε : ℝ) (he : 0 < ε) : ∃ N, ∀ k ≥ N, ∀ (M : Online.Model k), Online.rho M ≤ (1 + ε) / ↑k
+Online.fixed_input {k : ℕ} {ε : ℝ} (h : Batch.Hard k ε) (L : Online.Policy k) :
+  ∃ e n O,
+    Online.Simple e n ∧
+      Gain.Matching (↑e) n O ∧
+        0 < O.card ∧
+          (∀ (S : Finset ℕ), Gain.Matching (↑e) n S → S.card ≤ O.card) ∧ L.ev e n Online.size ≤ (1 + ε) / ↑k * ↑O.card
+Gain.sampled_bound (k : ℕ) (hk : 3 ≤ k) :
+  ∃ ε,
+    0 < ε ∧
+      ∀ (e : Gain.Edges) (he : ∀ (i : ℕ), (e i).card ≤ k) (n : ℕ),
+        have A := Gain.uniform hk e he;
+        (∀ (w : Gain.Ω), Gain.Matching e n (A.decoded n w)) ∧
+          ∀ (M : Finset ℕ), Gain.Matching e n M → (1 / ↑k + ε) * ↑M.card ≤ A.run n fun w => ↑(A.decoded n w).card
+Gain.sampled_online {k : ℕ} (hk : 3 ≤ k) (e d : Gain.Edges) (he : ∀ (i : ℕ), (e i).card ≤ k)
+  (hd : ∀ (i : ℕ), (d i).card ≤ k) {n m : ℕ} (h : ∀ j < n, e j = d j) (hm : n ≤ m) (f : Finset ℕ → ℝ) :
+  have A := Gain.uniform hk e he;
+  have B := Gain.uniform hk d hd;
+  (A.run m fun w => f ({x ∈ A.decoded m w | x < n})) = B.run n fun w => f (B.decoded n w)
+Gain.Stream.work_bound (A : Gain.Stream) (n : ℕ) : ∑ i ∈ Finset.range (A.input.slot n), Gain.Stream.trials i * i ≤ n ^ 5
+Gain.Stream.integer_step (A : Gain.Stream) (i : ℕ) (f : Gain.Stream.Value) :
+  Gain.Stream.step i f A =
+    A.samples i (Gain.Stream.trials i) fun c u =>
+      f (A.put i (↑(Gain.cutoff (2 ^ Gain.bits A.k) A.k ⌊c⌋₊ ⌊u⌋₊) / Gain.grid A.k))
+Gain.uniform_draw {k : ℕ} (hk : 3 ≤ k) (c u : ℕ) :
+  ↑{j ∈ Finset.range (2 ^ Gain.bits k) | j < Gain.cutoff (2 ^ Gain.bits k) k c u}.card / 2 ^ Gain.bits k =
+    Gain.rate k ↑c ↑u
+structure Online.Policy (k : ℕ) : Type
+number of parameters: 1
+fields:
+  Online.Policy.ev : Online.Input k → ℕ → Online.Test → ℝ
+  Online.Policy.const : ∀ (e : Online.Input k) (n : ℕ) (c : ℝ), (self.ev e n fun x => c) = c
+  Online.Policy.add : ∀ (e : Online.Input k) (n : ℕ) (f g : Online.Test),
+      (self.ev e n fun S => f S + g S) = self.ev e n f + self.ev e n g
+  Online.Policy.mul : ∀ (e : Online.Input k) (n : ℕ) (a : ℝ) (f : Online.Test),
+      (self.ev e n fun S => a * f S) = a * self.ev e n f
+  Online.Policy.mono : ∀ (e : Online.Input k) (n : ℕ) {f g : Online.Test},
+      (∀ (S : Finset ℕ), Gain.Matching (↑e) n S → f S ≤ g S) → self.ev e n f ≤ self.ev e n g
+  Online.Policy.causal : ∀ (e d : Online.Input k) (n m : ℕ),
+      (∀ j < n, ↑e j = ↑d j) → n ≤ m → ∀ (f : Online.Test), (self.ev e m fun S => f ({x ∈ S | x < n})) = self.ev d n f
+constructor:
+  Online.Policy.mk {k : ℕ} (ev : Online.Input k → ℕ → Online.Test → ℝ)
+    (const : ∀ (e : Online.Input k) (n : ℕ) (c : ℝ), (ev e n fun x => c) = c)
+    (add : ∀ (e : Online.Input k) (n : ℕ) (f g : Online.Test), (ev e n fun S => f S + g S) = ev e n f + ev e n g)
+    (mul : ∀ (e : Online.Input k) (n : ℕ) (a : ℝ) (f : Online.Test), (ev e n fun S => a * f S) = a * ev e n f)
+    (mono :
+      ∀ (e : Online.Input k) (n : ℕ) {f g : Online.Test},
+        (∀ (S : Finset ℕ), Gain.Matching (↑e) n S → f S ≤ g S) → ev e n f ≤ ev e n g)
+    (causal :
+      ∀ (e d : Online.Input k) (n m : ℕ),
+        (∀ j < n, ↑e j = ↑d j) → n ≤ m → ∀ (f : Online.Test), (ev e m fun S => f ({x ∈ S | x < n})) = ev d n f) :
+    Online.Policy k
+@[expose] def Online.Competitive : {k : ℕ} → Online.Model k → Online.Policy k → ℝ → Prop :=
+fun {k} M P r =>
+  ∀ (e : Online.Input k) (n : ℕ),
+    M.allowed e n → ∀ (O : Finset ℕ), Gain.Matching (↑e) n O → r * ↑O.card ≤ P.ev e n Online.size
+@[expose] def Online.rho : {k : ℕ} → Online.Model k → ℝ :=
+fun {k} M => sSup (Online.ratios M)
+@[expose] def Batch.Hard : ℕ → ℝ → Prop :=
+fun k ε =>
+  ∃ T q P V x x_1 G,
+    0 < T ∧
+      2 ≤ q ∧
+        Fintype.card P = k ∧
+          (∀ (w : Batch.Hist T q), Batch.Optimal G w T) ∧
+            ∀ (μ : Batch.Law T q Unit),
+              Batch.Legal G μ → (∑ w, Batch.payoff μ w) / ↑(Fintype.card (Batch.Hist T q)) ≤ (1 + ε) / ↑k * ↑T
+'UniformGain.finiteBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.oneFunction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.boundedRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.structuralDelta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.sampled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.equation8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.equation29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.equation32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.massNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.supported' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformGain.finiteExpectation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.uniform_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.bounded_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.induced_legal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.fixed_input' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.exact_positive_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Online.positive_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Batch.upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Round.packing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.Stream.surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.Stream.expected_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.Stream.expected_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.sampled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.sampled_online' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.Stream.work_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.Stream.integer_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.uniform_draw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gain.grid_size' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,121 @@
+version: "v0.4"
+
+project:
+  name: "Online Hypergraph Matching Beyond Greedy"
+  description: >-
+    In unweighted online hypergraph matching, edges arrive in an order fixed
+    independently of the algorithm's random bits. A policy must choose a
+    matching without revising past decisions. For each integer k at least
+    three, we give an explicit positive function epsilon(k) and prove that
+    one randomized policy achieves 1/k + epsilon(k) on every input of rank
+    at most k, regardless of its length. The supremum of achievable ratios
+    times k tends to one as k grows. We also prove the strict improvement
+    and the limit when inputs are restricted to simple k-uniform hypergraphs.
+  authors: ["Radu Vintan"]
+  responsible_maintainers: ["Radu Vintan"]
+  license: "Apache-2.0"
+
+classification:
+  arxiv: ["cs.DS", "cs.DM"]
+  msc2020: ["68W27", "05C65"]
+
+sources:
+  - title: "Online Hypergraph Matching Beyond Greedy"
+    authors: ["Radu Vintan"]
+    type: paper
+    relationship: formalizes
+    location: "Companion manuscript, Theorem 1.1, Corollary 1.3 and Appendix C"
+    note: >-
+      The manuscript and the formal development were prepared together.
+      Equation (32) gives the explicit gain used in the first compared theorem.
+  - title: "Almost tight bounds for online hypergraph matching"
+    authors: ["Thorben Tröbst", "Rajan Udwani"]
+    type: paper
+    id: "doi:10.1016/j.orl.2024.107143"
+    location: "https://arxiv.org/abs/2402.08775"
+    relationship: background
+    note: >-
+      The paper poses the problem of improving on greedy for integral
+      matching. Its hidden-choice construction motivates the upper bound.
+
+status:
+  scope: >-
+    The compared claims concern expected cardinality for edge arrivals.
+    The probability law of the entire accepted prefix is causal. A policy
+    must compare with every feasible matching, which includes an optimum.
+    The separate finite-input statement is UniformGain.finiteBound.
+    The three comparisons exclude a running-time guarantee, the quantitative
+    refinement of the limit, and the transfer to vertex arrivals.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "HypergraphMatching.explicitGain"
+      file: "Solution.lean"
+    - declaration: "HypergraphMatching.boundedRank"
+      file: "Solution.lean"
+    - declaration: "HypergraphMatching.uniformRank"
+      file: "Solution.lean"
+
+automation:
+  methods:
+    - method: manual
+      tool_setup: >-
+        Radu Vintan contributed prior work and notes on the problem, directed
+        the investigation through iterative prompts, and reviewed selected
+        mathematical arguments.
+    - method: agent
+      models: ["OpenAI ChatGPT"]
+      framework: "ChatGPT"
+      tool_setup: >-
+        ChatGPT contributed extensively to the algorithm and proof development,
+        the manuscript, and the Lean code. It also ported the project from Lean
+        4.19.0 to 4.37.0 and prepared the independent challenge statements,
+        solution declarations, and verification materials.
+      prompting_notes: >-
+        The work included finding a strict improvement over greedy, proving
+        asymptotic tightness, and checking that the explicit gain is uniform
+        over input lengths.
+  spend_usd: "not tracked"
+  notes: >-
+    The Lean development uses mathlib and standard tactics, including
+    linarith, nlinarith, field_simp, ring, positivity and omega.
+
+fidelity:
+  divergences: >-
+    Vertices are labeled by natural numbers. A finite input is a prefix of
+    a stream and may include empty edges or repeated edges in the rank model.
+    Policies are positive normalized linear expectations with joint prefix
+    consistency. The formalization proves the gain and limit for edge
+    arrivals. The remaining bit-complexity argument, Appendix B's sharper
+    rate and Corollary 1.4's vertex-arrival reduction are outside its scope.
+    The compared uniform theorem does not separately state the k-partite variant.
+
+review:
+  status: "partial human review"
+  notes: >-
+    Radu Vintan reports understanding the algorithm, the proofs in Section 2,
+    and the high-level proof strategy. The remaining arguments have not been
+    scrutinized in full by a human. The Lean checks concern the formal
+    statements. No independent mathematical review is claimed.
+
+alignment:
+  namespace: HypergraphMatching
+  statements:
+    - source: "Theorem 1.1, competitive guarantee and equation (32)"
+      lean: "HypergraphMatching.explicitGain"
+      module: Solution
+      status: proved
+      note: "Existence of one policy for every fixed rank. This statement omits running time."
+    - source: "Corollary 1.3, bounded rank"
+      lean: "HypergraphMatching.boundedRank"
+      module: Solution
+      status: proved
+      note: "Strict improvement at each rank at least three and limit of k times the optimal ratio."
+    - source: "Corollary 1.3, simple uniform inputs"
+      lean: "HypergraphMatching.uniformRank"
+      module: Solution
+      status: proved
+      note: "The same assertions on simple uniform inputs."
+
+acknowledgements: "Lean, mathlib, the Palomar starter project, and OpenAI ChatGPT."
