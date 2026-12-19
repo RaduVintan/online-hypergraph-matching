@@ -8,6 +8,8 @@ independently of the algorithm's random choices. It is a port of the original
 Lean 4.19.0 project. The project pins mathlib v4.37.0 and its dependencies
 in the Lake manifest.
 
+[![Palomar](https://data.palomar-registry.org/badges/PALOMAR-2026-11-20-000003.svg)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-20-000003)
+
 ## Statements to review
 
 Read [Challenge.lean](Challenge.lean) for the definitions and the three
